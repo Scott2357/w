@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>내 링크 모음</title>
+<meta name="claude:search" content="자주 가는 사이트를 카테고리별로 모아 둔 링크 페이지입니다. 유튜브, 네이버, 구글, ChatGPT, Claude, Gemini 같은 AI 서비스와 지도, 번역, 쇼핑, 영상, 작업 도구 링크가 있고, 검색창과 카테고리 버튼으로 찾을 수 있습니다. 시작 페이지나 북마크 모음, 링크트리와 비슷한 용도입니다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: 좌측 정렬 헤더, 검색 + 카테고리 칩, 섹션별 링크 그리드 */
+:root {
+  --bg: #f2f4f6;
+  --surface: #ffffff;
+  --fg: #161b22;
+  --muted: #5b6673;
+  --line: #dde2e8;
+  --accent: #0f766e;
+  --accent-soft: #d9efec;
+  --focus: #0f766e;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Noto Sans KR", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1418;
+    --surface: #171e24;
+    --fg: #e9edf1;
+    --muted: #97a3b0;
+    --line: #28323b;
+    --accent: #4fd1c3;
+    --accent-soft: #15383a;
+    --focus: #4fd1c3;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1418;
+  --surface: #171e24;
+  --fg: #e9edf1;
+  --muted: #97a3b0;
+  --line: #28323b;
+  --accent: #4fd1c3;
+  --accent-soft: #15383a;
+  --focus: #4fd1c3;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 56px;
+}
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+
+header { display: flex; flex-direction: column; gap: 6px; }
+.date { font-family: var(--font-display); font-size: 13px; letter-spacing: .06em; color: var(--muted); }
+h1 { margin: 0; font-size: clamp(30px, 6vw, 44px); line-height: 1.15; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
+.sub { margin: 0; color: var(--muted); }
+
+.controls { display: flex; flex-direction: column; gap: 14px; }
+.search { position: relative; }
+.search input {
+  width: 100%; height: 48px; padding: 0 56px 0 16px;
+  font: inherit; font-size: 16px; color: var(--fg);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+}
+.search input::placeholder { color: var(--muted); }
+.search kbd {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  font-family: var(--font-display); font-size: 12px; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font: inherit; font-size: 14px; color: var(--fg); cursor: pointer;
+  background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px;
+}
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 500; }
+input:focus-visible, .chip:focus-visible, a.link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+main { display: flex; flex-direction: column; gap: 32px; }
+section { display: flex; flex-direction: column; gap: 12px; }
+h2 { margin: 0; display: flex; align-items: baseline; gap: 10px; font-size: 17px; font-weight: 700; }
+h2 .count { font-family: var(--font-display); font-size: 13px; font-weight: 500; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 10px; }
+a.link {
+  display: flex; align-items: center; gap: 14px; min-width: 0;
+  padding: 12px 14px; text-decoration: none; color: inherit;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  transition: border-color .15s, transform .15s;
+}
+a.link:hover { border-color: var(--accent); transform: translateY(-1px); }
+.tile {
+  flex: none; width: 42px; height: 42px; border-radius: 10px;
+  display: grid; place-items: center; color: #fff;
+  font-family: var(--font-display); font-weight: 700; font-size: 18px;
+}
+.txt { min-width: 0; display: flex; flex-direction: column; }
+.name { font-weight: 500; overflow-wrap: anywhere; }
+.desc { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.host { font-family: var(--font-display); font-size: 12px; color: var(--muted); opacity: .85; }
+.empty { padding: 32px 0; color: var(--muted); }
+footer { color: var(--muted); font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) { a.link { transition: none; } a.link:hover { transform: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="date" id="today"></div>
+    <h1>내 링크 모음</h1>
+    <p class="sub">자주 가는 사이트를 한곳에 모았어요. 클릭하면 새 탭에서 열려요.</p>
+  </header>
+
+  <div class="controls">
+    <div class="search">
+      <input id="q" type="search" placeholder="사이트 이름이나 설명으로 찾기" autocomplete="off" aria-label="링크 검색">
+      <kbd>/</kbd>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="카테고리"></div>
+  </div>
+
+  <main id="list"></main>
+
+  <footer>링크는 직접 추가하거나 바꿔 달라고 요청하면 반영해요.</footer>
+</div>
+
+<script>
+var CATS = ["자주 가는 곳", "AI", "검색·번역", "지도·생활", "영상·음악", "작업 도구"];
+var LINKS = [
+  { n: "YouTube", d: "동영상 보기", u: "https://www.youtube.com", c: 0, t: "Y", k: "#c4302b" },
+  { n: "네이버", d: "검색, 뉴스, 카페, 블로그", u: "https://www.naver.com", c: 0, t: "N", k: "#04894a" },
+  { n: "구글", d: "웹 검색", u: "https://www.google.com", c: 0, t: "G", k: "#3a6fd8" },
+  { n: "Gmail", d: "구글 메일", u: "https://mail.google.com", c: 0, t: "M", k: "#b3382f" },
+
+  { n: "ChatGPT", d: "OpenAI의 대화형 AI", u: "https://chatgpt.com", c: 1, t: "C", k: "#0e8a6b" },
+  { n: "Claude", d: "Anthropic의 AI 어시스턴트", u: "https://claude.ai", c: 1, t: "C", k: "#b85a39" },
+  { n: "Gemini", d: "구글의 AI 어시스턴트", u: "https://gemini.google.com", c: 1, t: "G", k: "#4a62d0" },
+  { n: "Perplexity", d: "출처를 달아 주는 AI 검색", u: "https://www.perplexity.ai", c: 1, t: "P", k: "#1d7f8c" },
+  { n: "Copilot", d: "마이크로소프트의 AI", u: "https://copilot.microsoft.com", c: 1, t: "C", k: "#2a62ad" },
+  { n: "뤼튼", d: "한국어에 강한 AI 서비스", u: "https://wrtn.ai", c: 1, t: "뤼", k: "#454c57" },
+
+  { n: "나무위키", d: "한국어 위키", u: "https://namu.wiki", c: 2, t: "나", k: "#1f7a4d" },
+  { n: "위키백과", d: "한국어 백과사전", u: "https://ko.wikipedia.org", c: 2, t: "W", k: "#4d5560" },
+  { n: "파파고", d: "네이버 번역기", u: "https://papago.naver.com", c: 2, t: "P", k: "#04894a" },
+  { n: "DeepL", d: "자연스러운 번역", u: "https://www.deepl.com", c: 2, t: "D", k: "#1d4f8f" },
+  { n: "Google 번역", d: "100개 넘는 언어 지원", u: "https://translate.google.com", c: 2, t: "T", k: "#3a6fd8" },
+
+  { n: "네이버 지도", d: "길찾기와 맛집 검색", u: "https://map.naver.com", c: 3, t: "지", k: "#04894a" },
+  { n: "카카오맵", d: "길찾기와 로드뷰", u: "https://map.kakao.com", c: 3, t: "K", k: "#8f6d00" },
+  { n: "구글 지도", d: "해외 여행에도 편한 지도", u: "https://maps.google.com", c: 3, t: "M", k: "#2f7d4a" },
+  { n: "기상청 날씨누리", d: "공식 날씨와 특보", u: "https://www.weather.go.kr", c: 3, t: "날", k: "#2a62ad" },
+  { n: "쿠팡", d: "로켓배송 쇼핑", u: "https://www.coupang.com", c: 3, t: "쿠", k: "#b3382f" },
+  { n: "당근", d: "동네 중고거래", u: "https://www.daangn.com", c: 3, t: "당", k: "#b8581c" },
+
+  { n: "Netflix", d: "드라마와 영화", u: "https://www.netflix.com", c: 4, t: "N", k: "#a82a2a" },
+  { n: "티빙", d: "국내 방송과 예능", u: "https://www.tving.com", c: 4, t: "T", k: "#b3382f" },
+  { n: "멜론", d: "음악 스트리밍", u: "https://www.melon.com", c: 4, t: "멜", k: "#1f7a4d" },
+  { n: "YouTube Music", d: "유튜브의 음악 서비스", u: "https://music.youtube.com", c: 4, t: "Y", k: "#b3382f" },
+  { n: "Spotify", d: "음악과 팟캐스트", u: "https://open.spotify.com", c: 4, t: "S", k: "#1a7f45" },
+
+  { n: "GitHub", d: "코드 저장소", u: "https://github.com", c: 5, t: "G", k: "#2b3138" },
+  { n: "Notion", d: "메모와 문서 정리", u: "https://www.notion.so", c: 5, t: "N", k: "#3a3f46" },
+  { n: "Canva", d: "디자인 템플릿 편집", u: "https://www.canva.com", c: 5, t: "C", k: "#2a7fa8" },
+  { n: "Figma", d: "UI 디자인 협업", u: "https://www.figma.com", c: 5, t: "F", k: "#7a3fbf" }
+];
+
+var state = { q: "", cat: -1 };
+var $list = document.getElementById("list");
+var $chips = document.getElementById("chips");
+var $q = document.getElementById("q");
+
+function host(u) { return u.replace(/^https?:\/\/(www\.)?/, ""); }
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function renderChips() {
+  $chips.textContent = "";
+  var items = [{ label: "전체", v: -1 }].concat(CATS.map(function (c, i) { return { label: c, v: i }; }));
+  items.forEach(function (it) {
+    var b = el("button", "chip", it.label);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(state.cat === it.v));
+    b.addEventListener("click", function () { state.cat = it.v; renderChips(); renderList(); });
+    $chips.appendChild(b);
+  });
+}
+
+function matches(l) {
+  if (state.cat !== -1 && l.c !== state.cat) return false;
+  if (!state.q) return true;
+  var hay = (l.n + " " + l.d + " " + host(l.u)).toLowerCase();
+  return hay.indexOf(state.q) !== -1;
+}
+
+function renderList() {
+  $list.textContent = "";
+  var shown = 0;
+  CATS.forEach(function (cat, ci) {
+    var rows = LINKS.filter(function (l) { return l.c === ci && matches(l); });
+    if (!rows.length) return;
+    shown += rows.length;
+    var sec = el("section");
+    var h = el("h2", null, cat);
+    h.appendChild(el("span", "count", String(rows.length)));
+    sec.appendChild(h);
+    var grid = el("div", "grid");
+    rows.forEach(function (l) {
+      var a = el("a", "link");
+      a.href = l.u; a.target = "_blank"; a.rel = "noopener noreferrer";
+      var tile = el("span", "tile", l.t);
+      tile.style.background = l.k;
+      tile.setAttribute("aria-hidden", "true");
+      var txt = el("span", "txt");
+      txt.appendChild(el("span", "name", l.n));
+      txt.appendChild(el("span", "desc", l.d));
+      txt.appendChild(el("span", "host", host(l.u)));
+      a.appendChild(tile); a.appendChild(txt);
+      grid.appendChild(a);
+    });
+    sec.appendChild(grid);
+    $list.appendChild(sec);
+  });
+  if (!shown) $list.appendChild(el("div", "empty", "맞는 링크가 없어요. 다른 검색어로 찾아 보세요."));
+}
+
+$q.addEventListener("input", function () { state.q = $q.value.trim().toLowerCase(); renderList(); });
+document.addEventListener("keydown", function (e) {
+  if (e.key === "/" && document.activeElement !== $q) { e.preventDefault(); $q.focus(); }
+  if (e.key === "Escape" && document.activeElement === $q) { $q.value = ""; state.q = ""; renderList(); $q.blur(); }
+});
+
+try {
+  document.getElementById("today").textContent = new Date().toLocaleDateString("ko-KR", {
+    year: "numeric", month: "long", day: "numeric", weekday: "long"
+  });
+} catch (e) {}
+
+renderChips();
+renderList();
+</script>
+
+</html>
